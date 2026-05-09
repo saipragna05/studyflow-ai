@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --purple:#a78bfa;--purple-dark:#7c3aed;--purple-dim:#4c1d95;
+  --pink:#f472b6;--cyan:#22d3ee;--blue:#60a5fa;
+  --bg:#06040f;--bg2:#0d0a1e;--bg3:#120d28;
+  --surface:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);
+  --text:#f1f0ff;--muted:#9d8ec7;--dim:#5a4f7a;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* BLOBS */
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:0.18;pointer-events:none;z-index:0;animation:drift 12s ease-in-out infinite alternate}
+.blob1{width:600px;height:600px;background:var(--purple-dark);top:-150px;left:-200px;animation-delay:0s}
+.blob2{width:500px;height:500px;background:#1e1b6e;top:40%;right:-150px;animation-delay:-4s}
+.blob3{width:400px;height:400px;background:#6d1b4e;bottom:10%;left:30%;animation-delay:-8s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,30px) scale(1.05)}}
+
+/* NAV */
+nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100;width:calc(100% - 32px);max-width:1100px;
+  background:rgba(10,7,25,0.7);backdrop-filter:blur(20px);border:1px solid var(--border);
+  border-radius:16px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{background:linear-gradient(135deg,var(--purple-dark),#be185d);border:none;color:#fff;padding:8px 20px;border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;transition:opacity .2s}
+.nav-cta:hover{opacity:.85}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.2);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--purple);margin-bottom:32px;font-weight:500}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-size:clamp(40px,7vw,80px);font-weight:800;line-height:1.1;letter-spacing:-2px;margin-bottom:24px;max-width:900px}
+.grad-text{background:linear-gradient(135deg,#c4b5fd 0%,#f472b6 40%,#22d3ee 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:inline}
+.hero-sub{color:var(--muted);font-size:18px;max-width:560px;margin:0 auto 48px;line-height:1.7}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.btn-primary{background:linear-gradient(135deg,var(--purple-dark),#be185d);border:none;color:#fff;padding:14px 32px;border-radius:12px;font-size:15px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:8px;transition:transform .2s,box-shadow .2s;box-shadow:0 0 30px rgba(124,58,237,0.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(124,58,237,0.6)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);padding:14px 28px;border-radius:12px;font-size:15px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.2);background:var(--surface)}
+.hero-stats{display:flex;gap:48px;margin-top:64px;justify-content:center;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* SECTION */
+section{position:relative;z-index:1;padding:100px 24px}
+.container{max-width:1100px;margin:0 auto}
+.section-label{display:inline-block;color:var(--purple);font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.section-title{font-size:clamp(28px,4vw,48px);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:16px}
+.section-sub{color:var(--muted);font-size:17px;max-width:520px;line-height:1.7}
+
+/* DEMO SECTION */
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:64px}
+.glass-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;padding:28px;backdrop-filter:blur(10px);transition:border-color .3s,transform .3s,box-shadow .3s;cursor:default}
+.glass-card:hover{border-color:rgba(167,139,250,0.25);transform:translateY(-4px);box-shadow:0 20px 60px rgba(124,58,237,0.15)}
+.upload-zone{border:2px dashed rgba(167,139,250,0.3);border-radius:14px;padding:40px;text-align:center;margin-bottom:20px;transition:border-color .3s;position:relative;overflow:hidden}
+.upload-zone:hover{border-color:var(--purple)}
+.upload-icon{font-size:36px;margin-bottom:12px}
+.upload-zone h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.upload-zone p{font-size:13px;color:var(--muted)}
+.upload-btn{background:linear-gradient(135deg,var(--purple-dark),#be185d);border:none;color:#fff;padding:10px 24px;border-radius:10px;font-size:13px;cursor:pointer;margin-top:16px;font-family:'DM Sans',sans-serif;font-weight:500}
+.analysis-bar{background:rgba(167,139,250,0.1);border-radius:100px;height:4px;overflow:hidden;margin:8px 0}
+.analysis-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:100px;transition:width 1.5s ease}
+.tag{display:inline-block;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.15);color:var(--purple);border-radius:6px;padding:3px 10px;font-size:11px;font-weight:500;margin:3px}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;transition:all .3s}
+.feature-card:hover{border-color:rgba(167,139,250,0.2);box-shadow:0 0 40px rgba(124,58,237,0.1)}
+.feature-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:20px}
+.feature-card h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.feature-card p{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* DASHBOARD PREVIEW */
+.dashboard-wrap{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:24px;padding:4px;margin-top:60px;overflow:hidden}
+.dashboard-bar{background:rgba(255,255,255,0.04);padding:12px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.db-dots{display:flex;gap:6px}
+.db-dot{width:10px;height:10px;border-radius:50%}
+.dashboard-inner{padding:24px;display:grid;grid-template-columns:220px 1fr;gap:16px}
+.db-sidebar{display:flex;flex-direction:column;gap:10px}
+.db-nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:13px;color:var(--muted);cursor:pointer;transition:all .2s}
+.db-nav-item.active{background:rgba(167,139,250,0.12);color:var(--purple)}
+.db-main{display:flex;flex-direction:column;gap:16px}
+.db-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.db-metric{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;padding:16px}
+.db-metric-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700}
+.db-metric-label{font-size:11px;color:var(--muted);margin-top:4px}
+.progress-row{display:flex;flex-direction:column;gap:10px}
+.prog-item{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px;padding:14px}
+.prog-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}
+.prog-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;border-radius:100px}
+
+/* WIDGETS */
+.widgets-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:60px}
+.widget{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px}
+.widget-title{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.timer-display{text-align:center;padding:20px 0}
+.timer-num{font-family:'Syne',sans-serif;font-size:52px;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.timer-label{font-size:12px;color:var(--muted);margin-top:8px}
+.timer-btns{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.timer-btn{background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.2);color:var(--cyan);border-radius:10px;padding:8px 20px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.timer-btn:hover{background:rgba(34,211,238,0.2)}
+.streak-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
+.streak-day{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,0.05);border:1px solid transparent;transition:all .3s}
+.streak-day.active{background:rgba(167,139,250,0.3);border-color:rgba(167,139,250,0.4)}
+.streak-day.today{background:rgba(167,139,250,0.6);border-color:var(--purple);box-shadow:0 0 10px rgba(167,139,250,0.3)}
+
+/* TESTIMONIALS */
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.test-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;transition:all .3s}
+.test-card:hover{border-color:rgba(167,139,250,0.2);transform:translateY(-4px)}
+.test-stars{color:#fbbf24;font-size:13px;margin-bottom:16px}
+.test-quote{font-size:15px;line-height:1.7;color:#d4ccf0;margin-bottom:20px}
+.test-author{display:flex;align-items:center;gap:12px}
+.test-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.test-name{font-size:13px;font-weight:600}
+.test-role{font-size:11px;color:var(--muted)}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:32px;transition:all .3s;position:relative;overflow:hidden}
+.price-card.featured{border-color:rgba(167,139,250,0.4);background:rgba(124,58,237,0.08)}
+.price-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--pink))}
+.popular-badge{position:absolute;top:20px;right:20px;background:linear-gradient(135deg,var(--purple-dark),#be185d);color:#fff;font-size:10px;font-weight:600;padding:4px 12px;border-radius:100px;letter-spacing:1px;text-transform:uppercase}
+.price-name{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:16px;text-transform:uppercase;letter-spacing:2px}
+.price-amount{font-family:'Syne',sans-serif;font-size:42px;font-weight:700;margin-bottom:4px}
+.price-period{font-size:13px;color:var(--muted)}
+.price-divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+.price-feature{display:flex;align-items:center;gap:10px;font-size:14px;color:#c4b5fd;margin-bottom:10px}
+.price-feature::before{content:'✓';color:var(--purple);font-weight:700}
+.price-btn{width:100%;padding:12px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:24px;transition:all .3s}
+.price-btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.price-btn-outline:hover{border-color:rgba(167,139,250,0.4);background:rgba(167,139,250,0.05)}
+.price-btn-solid{background:linear-gradient(135deg,var(--purple-dark),#be185d);border:none;color:#fff;box-shadow:0 0 30px rgba(124,58,237,0.3)}
+.price-btn-solid:hover{box-shadow:0 0 50px rgba(124,58,237,0.5);transform:translateY(-1px)}
+
+/* FAQ */
+.faq-list{margin-top:60px;display:flex;flex-direction:column;gap:12px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .3s}
+.faq-item.open{border-color:rgba(167,139,250,0.2)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;cursor:pointer;font-weight:500;font-size:15px}
+.faq-toggle{color:var(--muted);font-size:18px;transition:transform .3s;line-height:1}
+.faq-item.open .faq-toggle{transform:rotate(45deg);color:var(--purple)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease;color:var(--muted);font-size:14px;line-height:1.7}
+.faq-item.open .faq-a{max-height:200px}
+.faq-a-inner{padding:0 24px 20px}
+
+/* WAITLIST */
+.waitlist-wrap{background:rgba(124,58,237,0.06);border:1px solid rgba(167,139,250,0.15);border-radius:24px;padding:64px;text-align:center;margin-top:0;position:relative;overflow:hidden}
+.waitlist-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.waitlist-input-row{display:flex;gap:12px;max-width:480px;margin:32px auto 0;flex-wrap:wrap;justify-content:center}
+.waitlist-input{flex:1;min-width:200px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:13px 18px;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.waitlist-input:focus{border-color:rgba(167,139,250,0.4)}
+.waitlist-input::placeholder{color:var(--dim)}
+
+/* CTA */
+.cta-section{padding:100px 24px;text-align:center}
+.cta-wrap{max-width:700px;margin:0 auto}
+.cta-wrap h2{font-size:clamp(32px,5vw,56px);font-weight:700;letter-spacing:-1.5px;margin-bottom:20px;line-height:1.15}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:60px 24px;position:relative;z-index:1}
+.footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px}
+.footer-brand p{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.6;max-width:240px}
+.footer-col h4{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.footer-col a{display:block;font-size:14px;color:var(--dim);text-decoration:none;margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:var(--purple)}
+.footer-bottom{max-width:1100px;margin:40px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);flex-wrap:wrap;gap:16px}
+
+/* GLOW LINES */
+.glow-line{height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4),transparent);margin:0}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* MOBILE */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .demo-grid,.features-grid,.test-grid,.pricing-grid,.dashboard-inner,.widgets-grid{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:36px}
+  .db-cards{grid-template-columns:1fr 1fr}
+  .hero-stats{gap:28px}
+  .waitlist-wrap{padding:40px 24px}
+}
+@media(max-width:480px){
+  .footer-inner{grid-template-columns:1fr}
+  .hero-btns{flex-direction:column;align-items:center}
+}
+
+/* AI DEMO ANIMATION */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.shimmer{background:linear-gradient(90deg,rgba(255,255,255,0.03) 25%,rgba(167,139,250,0.08) 50%,rgba(255,255,255,0.03) 75%);background-size:200% 100%;animation:shimmer 2s ease infinite}
+
+/* TIMER ANIMATION */
+@keyframes timerPulse{0%,100%{box-shadow:0 0 20px rgba(34,211,238,0.2)}50%{box-shadow:0 0 40px rgba(34,211,238,0.4)}}
+.timer-ring{width:140px;height:140px;border-radius:50%;border:3px solid rgba(34,211,238,0.15);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;animation:timerPulse 3s ease infinite;position:relative}
+.timer-ring::before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--cyan);animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">StudyFlow AI</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+</nav>
+
+<!-- BLOBS -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge"><span class="badge-dot"></span>Now in Beta — Join 1,200+ students</div>
+  <h1>Study Smarter,<br>Not Harder with <span class="grad-text">AI Notes</span></h1>
+  <p class="hero-sub">Upload your PDFs, lectures, and textbooks. Get instant summaries, smart flashcards, and AI-powered insights — built for focused learners.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">
+      <span>Try the Demo</span><span>→</span>
+    </button>
+    <button class="btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">View Pricing</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">1.2K+</div><div class="stat-label">Beta learners</div></div>
+    <div class="stat"><div class="stat-num">4.8★</div><div class="stat-label">Average rating</div></div>
+    <div class="stat"><div class="stat-num">3hrs</div><div class="stat-label">Saved per week</div></div>
+    <div class="stat"><div class="stat-num">94%</div><div class="stat-label">Recall improvement</div></div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- AI DEMO -->
+<section id="demo">
+<div class="container">
+  <span class="section-label reveal">Interactive Demo</span>
+  <h2 class="section-title reveal">See the AI in <span class="grad-text">action</span></h2>
+  <p class="section-sub reveal">Upload any study material and watch StudyFlow transform it into structured knowledge in seconds.</p>
+
+  <div class="demo-grid reveal">
+    <!-- Upload Card -->
+    <div class="glass-card">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📄</div>
+        <h3>Upload Study Material</h3>
+        <p>PDF, DOCX, or paste text directly</p>
+        <br>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <span class="tag">Lecture notes</span>
+          <span class="tag">Textbook chapters</span>
+          <span class="tag">Research papers</span>
+        </div>
+        <button class="upload-btn" onclick="startDemo()">Upload & Analyze →</button>
+      </div>
+
+      <div id="analysisState" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(167,139,250,0.15);display:flex;align-items:center;justify-content:center;font-size:16px">📊</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">lecture_notes_ch5.pdf</div>
+            <div style="font-size:11px;color:var(--muted)">2.4 MB · 48 pages</div>
+          </div>
+        </div>
+        <div id="progressSteps"></div>
+      </div>
+    </div>
+
+    <!-- Output Card -->
+    <div class="glass-card">
+      <div id="outputEmpty" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:240px;color:var(--dim);text-align:center;gap:12px">
+        <div style="font-size:32px;opacity:.4">✨</div>
+        <p style="font-size:14px">Your AI summary will appear here</p>
+      </div>
+      <div id="outputContent" style="display:none">
+        <div style="font-size:11px;font-weight:600;letter-spacing:2px;color:var(--purple);text-transform:uppercase;margin-bottom:16px">AI Summary</div>
+        <div id="summaryText" style="font-size:14px;color:#c4b5fd;line-height:1.7;margin-bottom:20px"></div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px">Key Flashcards</div>
+        <div id="flashcards"></div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag">📈 8 key concepts</span>
+          <span class="tag">🎯 3 exam tips</span>
+          <span class="tag">⏱ 20 min read</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section>
+<div class="container">
+  <span class="section-label reveal">Dashboard</span>
+  <h2 class="section-title reveal">Your command center for <span class="grad-text">deep focus</span></h2>
+  <div class="dashboard-wrap reveal">
+    <div class="dashboard-bar">
+      <div class="db-dots">
+        <div class="db-dot" style="background:#ff5f57"></div>
+        <div class="db-dot" style="background:#febc2e"></div>
+        <div class="db-dot" style="background:#28c840"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-left:12px">studyflow.app/dashboard</div>
+    </div>
+    <div class="dashboard-inner">
+      <div class="db-sidebar">
+        <div style="font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;padding:4px 14px">Workspace</div>
+        <div class="db-nav-item active">📚 My Library</div>
+        <div class="db-nav-item">✨ AI Summaries</div>
+        <div class="db-nav-item">🃏 Flashcards</div>
+        <div class="db-nav-item">📈 Analytics</div>
+        <div class="db-nav-item">⏱ Focus Timer</div>
+        <div class="db-nav-item">🎯 Goals</div>
+        <div style="flex:1"></div>
+        <div class="db-nav-item">⚙️ Settings</div>
+      </div>
+      <div class="db-main">
+        <div class="db-cards">
+          <div class="db-metric"><div class="db-metric-val" style="color:var(--purple)">12</div><div class="db-metric-label">Active notes</div></div>
+          <div class="db-metric"><div class="db-metric-val" style="color:var(--cyan)">87%</div><div class="db-metric-label">Recall rate</div></div>
+          <div class="db-metric"><div class="db-metric-val" style="color:var(--pink)">14d</div><div class="db-metric-label">Current streak</div></div>
+        </div>
+        <div class="progress-row">
+          <div class="prog-item">
+            <div class="prog-header"><span>Algorithms — Chapter 5</span><span style="color:var(--purple)">72%</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:72%;background:linear-gradient(90deg,var(--purple),var(--pink))"></div></div>
+          </div>
+          <div class="prog-item">
+            <div class="prog-header"><span>Thermodynamics Notes</span><span style="color:var(--cyan)">45%</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:45%;background:linear-gradient(90deg,var(--cyan),var(--blue))"></div></div>
+          </div>
+          <div class="prog-item">
+            <div class="prog-header"><span>Organic Chemistry — Unit 3</span><span style="color:var(--pink)">91%</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:91%;background:linear-gradient(90deg,var(--pink),#f97316)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+<div class="container">
+  <span class="section-label reveal">Features</span>
+  <h2 class="section-title reveal">Everything you need to <span class="grad-text">ace your exams</span></h2>
+  <p class="section-sub reveal">Built for engineering, medical, and CS students who want real results.</p>
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(167,139,250,0.1)">🧠</div>
+      <h3>AI Note Summaries</h3>
+      <p>Upload any PDF or text and get concise, exam-ready summaries with key concepts highlighted automatically.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(34,211,238,0.1)">🃏</div>
+      <h3>Smart Flashcards</h3>
+      <p>AI generates Anki-style flashcards from your material. Spaced repetition keeps you reviewing at just the right time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(244,114,182,0.1)">📊</div>
+      <h3>Study Analytics</h3>
+      <p>Track your recall rate, study streaks, and focus hours. Know exactly where you're strong and where to improve.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(96,165,250,0.1)">⏱</div>
+      <h3>Focus Timer</h3>
+      <p>Pomodoro-powered focus sessions built right into your study workflow. No app-switching needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(251,191,36,0.1)">🔥</div>
+      <h3>Streak Tracker</h3>
+      <p>Build consistent daily study habits with visual streak tracking that makes showing up feel rewarding.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(52,211,153,0.1)">🤝</div>
+      <h3>Study Groups</h3>
+      <p>Share notes, quiz each other, and collaborate on flashcard decks with classmates in real time.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PRODUCTIVITY WIDGETS -->
+<section>
+<div class="container">
+  <span class="section-label reveal">Productivity</span>
+  <h2 class="section-title reveal">Built-in tools that <span class="grad-text">keep you in flow</span></h2>
+  <div class="widgets-grid reveal">
+    <!-- Focus Timer -->
+    <div class="widget">
+      <div class="widget-title">Focus Timer</div>
+      <div class="timer-display">
+        <div class="timer-ring">
+          <div>
+            <div class="timer-num" id="timerDisplay">24:58</div>
+          </div>
+        </div>
+        <div class="timer-label">Deep Work Session</div>
+      </div>
+      <div class="timer-btns">
+        <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">⏸ Pause</button>
+        <button class="timer-btn" onclick="resetTimer()" style="background:rgba(255,255,255,0.05);border-color:var(--border);color:var(--muted)">↺ Reset</button>
+      </div>
+      <div style="margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+        <div style="font-size:11px;color:var(--muted)">Sessions<br><span style="color:var(--cyan);font-weight:600">4 today</span></div>
+        <div style="font-size:11px;color:var(--muted)">Total<br><span style="color:var(--cyan);font-weight:600">2h 18m</span></div>
+        <div style="font-size:11px;color:var(--muted)">Goal<br><span style="color:var(--purple);font-weight:600">4 hrs</span></div>
+      </div>
+    </div>
+
+    <!-- Streak Tracker -->
+    <div class="widget">
+      <div class="widget-title">Study Streak</div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px">
+        <span style="font-family:'Syne',sans-serif;font-size:42px;font-weight:700;background:linear-gradient(135deg,#f472b6,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent">14</span>
+        <span style="font-size:14px;color:var(--muted)">day streak 🔥</span>
+      </div>
+      <p style="font-size:12px;color:var(--dim);margin-bottom:20px">Keep it up — your personal best is 21 days!</p>
+      <div class="streak-grid" id="streakGrid"></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section>
+<div class="container">
+  <span class="section-label reveal">Testimonials</span>
+  <h2 class="section-title reveal">Loved by <span class="grad-text">engineering students</span></h2>
+  <p class="section-sub reveal">Beta users from top universities are already saving hours every week.</p>
+  <div class="test-grid reveal">
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-quote">"I uploaded an entire semester of data structures notes and had a study guide in under two minutes. This actually changes how I prep for finals."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background:rgba(167,139,250,0.15);color:var(--purple)">AR</div>
+        <div><div class="test-name">Arjun R.</div><div class="test-role">CS sophomore, IIT Bombay</div></div>
+      </div>
+    </div>
+    <div class="test-card" style="border-color:rgba(167,139,250,0.15)">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-quote">"The flashcard generation is scarily good. It pulls out exactly the things I'd get wrong on a test. My CGPA went from 7.2 to 8.6 this semester."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background:rgba(244,114,182,0.15);color:var(--pink)">SP</div>
+        <div><div class="test-name">Sneha P.</div><div class="test-role">Medical student, AIIMS</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-quote">"The focus timer with streak tracking finally made studying feel like a habit, not a chore. I've studied 30 days straight without burning out."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background:rgba(34,211,238,0.15);color:var(--cyan)">KM</div>
+        <div><div class="test-name">Karan M.</div><div class="test-role">Engineering student, BITS Pilani</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+<div class="container">
+  <span class="section-label reveal">Pricing</span>
+  <h2 class="section-title reveal">Simple, <span class="grad-text">honest pricing</span></h2>
+  <p class="section-sub reveal">Start free. Upgrade when you're ready. No surprise charges.</p>
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-name">Free</div>
+      <div class="price-amount">₹0</div>
+      <div class="price-period">forever</div>
+      <hr class="price-divider">
+      <div class="price-feature">5 AI summaries/month</div>
+      <div class="price-feature">20 flashcards</div>
+      <div class="price-feature">Focus timer</div>
+      <div class="price-feature">Basic streak tracking</div>
+      <button class="price-btn price-btn-outline">Get Started Free</button>
+    </div>
+    <div class="price-card featured">
+      <div class="popular-badge">Most Popular</div>
+      <div class="price-name">Student Pro</div>
+      <div class="price-amount">₹249</div>
+      <div class="price-period">per month · cancel anytime</div>
+      <hr class="price-divider">
+      <div class="price-feature">Unlimited AI summaries</div>
+      <div class="price-feature">Unlimited flashcards</div>
+      <div class="price-feature">Advanced analytics</div>
+      <div class="price-feature">Study group collaboration</div>
+      <div class="price-feature">Priority AI processing</div>
+      <button class="price-btn price-btn-solid">Start 7-day Free Trial</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Team</div>
+      <div class="price-amount">₹499</div>
+      <div class="price-period">per month · up to 5 users</div>
+      <hr class="price-divider">
+      <div class="price-feature">Everything in Pro</div>
+      <div class="price-feature">Shared note libraries</div>
+      <div class="price-feature">Group flashcard decks</div>
+      <div class="price-feature">Team analytics dashboard</div>
+      <div class="price-feature">Dedicated support</div>
+      <button class="price-btn price-btn-outline">Start Team Trial</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+<div class="container">
+  <span class="section-label reveal">FAQ</span>
+  <h2 class="section-title reveal">Frequently asked <span class="grad-text">questions</span></h2>
+  <div class="faq-list reveal">
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">How accurate are the AI summaries?<span class="faq-toggle">+</span></div>
+      <div class="faq-a"><div class="faq-a-inner">Our AI is tuned specifically for academic content — textbooks, lecture slides, and research papers. Beta users report 90%+ accuracy for STEM content. You can always edit and refine generated content.</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">What file types are supported?<span class="faq-toggle">+</span></div>
+      <div class="faq-a"><div class="faq-a-inner">Currently we support PDF, DOCX, TXT, and direct text paste. Image-based PDFs (scanned) are supported via OCR. Video lecture transcription is coming in Q3 2025.</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is my data private and secure?<span class="faq-toggle">+</span></div>
+      <div class="faq-a"><div class="faq-a-inner">Yes. Your notes are encrypted at rest and in transit. We never train our AI on your personal content. You can delete your data at any time from settings.</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I cancel my subscription anytime?<span class="faq-toggle">+</span></div>
+      <div class="faq-a"><div class="faq-a-inner">Absolutely. Cancel anytime from your account settings — no questions asked, no penalty. Your data stays accessible until the end of your billing period.</div></div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Does the free plan have a time limit?<span class="faq-toggle">+</span></div>
+      <div class="faq-a"><div class="faq-a-inner">No. The free plan is truly free forever with no expiry. Upgrade only when you need more summaries or advanced features.</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist">
+<div class="container">
+  <div class="waitlist-wrap reveal">
+    <span class="section-label">Early Access</span>
+    <h2 class="section-title" style="max-width:600px;margin:16px auto 12px">Join 1,200+ students on the <span class="grad-text">waitlist</span></h2>
+    <p style="color:var(--muted);font-size:16px">Get early access, 3 months free Pro, and help shape the product.</p>
+    <div class="waitlist-input-row">
+      <input class="waitlist-input" type="email" placeholder="your@email.com" id="emailInput">
+      <button class="btn-primary" onclick="joinWaitlist()">Join Waitlist →</button>
+    </div>
+    <p style="font-size:12px;color:var(--dim);margin-top:16px" id="waitlistMsg">No spam. Just launch updates.</p>
+  </div>
+</div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-wrap">
+    <h2>Ready to <span class="grad-text">transform</span> how you study?</h2>
+    <p style="color:var(--muted);font-size:17px;margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto">Join engineers, med students, and focused learners building smarter study habits every day.</p>
+    <div class="hero-btns" style="justify-content:center">
+      <button class="btn-primary" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Get Free Access →</button>
+      <button class="btn-ghost">View Pricing</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo" style="font-size:20px">StudyFlow AI</div>
+      <p>Built for focused learners who want to study less and retain more. From beta, with ❤️</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#">Features</a>
+      <a href="#">Pricing</a>
+      <a href="#">Changelog</a>
+      <a href="#">Roadmap</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#">Documentation</a>
+      <a href="#">Blog</a>
+      <a href="#">Study Tips</a>
+      <a href="#">API</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 StudyFlow AI. Built with 🧠 and caffeine.</span>
+    <span>Made for students, by students.</span>
+  </div>
+</footer>
+
+<script>
+// SCROLL REVEAL
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}})},{threshold:0.1});
+reveals.forEach(r=>obs.observe(r));
+
+// STREAK GRID
+const grid=document.getElementById('streakGrid');
+for(let i=0;i<28;i++){
+  const d=document.createElement('div');
+  d.className='streak-day'+(i<14?' active':'')+(i===13?' today':'');
+  grid.appendChild(d);
+}
+
+// TIMER
+let timerSeconds=24*60+58;let timerRunning=true;let timerInterval;
+function updateTimer(){
+  const m=Math.floor(timerSeconds/60);const s=timerSeconds%60;
+  document.getElementById('timerDisplay').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function tickTimer(){if(timerRunning&&timerSeconds>0){timerSeconds--;updateTimer()}}
+timerInterval=setInterval(tickTimer,1000);
+function toggleTimer(){
+  timerRunning=!timerRunning;
+  document.getElementById('timerBtn').textContent=timerRunning?'⏸ Pause':'▶ Resume';
+}
+function resetTimer(){timerSeconds=25*60;timerRunning=true;document.getElementById('timerBtn').textContent='⏸ Pause';updateTimer()}
+
+// AI DEMO
+const steps=[
+  {label:'Parsing document structure...',pct:25},
+  {label:'Extracting key concepts...',pct:55},
+  {label:'Generating summary...',pct:80},
+  {label:'Creating flashcards...',pct:100},
+];
+const fakeSummary=`Chapter 5 covers asymptotic analysis and algorithm complexity. The Big-O notation defines the worst-case growth rate of algorithms. Key algorithms covered include QuickSort (O(n log n) average), MergeSort (O(n log n) stable), and Binary Search (O(log n)). The chapter emphasizes trade-offs between time and space complexity in real-world system design.`;
+const fakeCards=[
+  {q:'What is Big-O notation?',a:'Upper bound on algorithm growth rate'},
+  {q:'QuickSort best case?',a:'O(n log n) — balanced partitions'},
+  {q:'Binary Search complexity?',a:'O(log n) — requires sorted array'},
+];
+
+function startDemo(){
+  document.getElementById('uploadZone').style.display='none';
+  document.getElementById('analysisState').style.display='block';
+  const pDiv=document.getElementById('progressSteps');
+  pDiv.innerHTML='';
+  steps.forEach((st,i)=>{
+    const row=document.createElement('div');
+    row.style.cssText='margin-bottom:12px';
+    row.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--muted)" id="sl${i}">${st.label}</span><span style="color:var(--purple)" id="sp${i}">0%</span></div><div class="analysis-bar"><div class="analysis-fill" id="sf${i}" style="width:0%"></div></div>`;
+    pDiv.appendChild(row);
+  });
+  steps.forEach((st,i)=>{
+    setTimeout(()=>{
+      document.getElementById(`sf${i}`).style.width=st.pct+'%';
+      document.getElementById(`sp${i}`).textContent=st.pct+'%';
+      document.getElementById(`sl${i}`).style.color='var(--text)';
+      if(i===steps.length-1){setTimeout(showOutput,600)}
+    },(i+1)*800);
+  });
+}
+
+function showOutput(){
+  document.getElementById('outputEmpty').style.display='none';
+  const out=document.getElementById('outputContent');
+  out.style.display='block';
+  const sumEl=document.getElementById('summaryText');
+  let idx=0;
+  const typ=setInterval(()=>{
+    if(idx<fakeSummary.length){sumEl.textContent+=fakeSummary[idx];idx++}
+    else{clearInterval(typ);renderCards()}
+  },12);
+}
+
+function renderCards(){
+  const fc=document.getElementById('flashcards');
+  fakeCards.forEach(c=>{
+    const card=document.createElement('div');
+    card.style.cssText='background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.15);border-radius:10px;padding:12px;margin-bottom:8px';
+    card.innerHTML=`<div style="font-size:12px;font-weight:600;color:var(--purple);margin-bottom:4px">Q: ${c.q}</div><div style="font-size:12px;color:var(--muted)">A: ${c.a}</div>`;
+    fc.appendChild(card);
+  });
+}
+
+// FAQ
+function toggleFaq(el){
+  const wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(f=>f.classList.remove('open'));
+  if(!wasOpen)el.classList.add('open');
+}
+
+// WAITLIST
+function joinWaitlist(){
+  const email=document.getElementById('emailInput').value;
+  if(!email||!email.includes('@')){document.getElementById('waitlistMsg').textContent='Please enter a valid email.';document.getElementById('waitlistMsg').style.color='var(--pink)';return}
+  document.getElementById('waitlistMsg').textContent='🎉 You\'re on the list! Check your inbox.';
+  document.getElementById('waitlistMsg').style.color='var(--purple)';
+  document.getElementById('emailInput').value='';
+}
+</script>
